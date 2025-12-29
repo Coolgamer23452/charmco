@@ -1,5 +1,5 @@
 import { Routes, Route, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useConversation } from "@elevenlabs/react";
 import "./App.css";
 
@@ -66,30 +66,46 @@ function Welcome() {
 function Interviewer() {
   const navigate = useNavigate();
 
-  // Put your real agent ID here:
   const agentId = "agent_6201kdf95az9f4qt8mcd7a1jnv1f";
+
+  const [status, setStatus] = useState("idle"); // idle | connecting | live
+  const [conversationId, setConversationId] = useState(null);
+  const [turns, setTurns] = useState([]); // [{ role: "user"|"agent", text: "..." }]
 
   const conversation = useConversation({
     onConnect: () => console.log("Connected"),
     onDisconnect: () => console.log("Disconnected"),
     onError: (e) => console.error("ElevenLabs error:", e),
+
+    // Collect transcript turns as they come in
+    onMessage: (event) => {
+      const role = event?.role; //gonna be "agent" or "user"
+      const text = event?.message; //transcripts actual text
+
+      if ((role ==="agent"||role==="user")&& typeof text ==="string" && text.trim()){
+        setTurns((t)=> [...t,{role,text}]);
+      }
+    },
   });
 
-  const [status, setStatus] = useState("idle"); // idle | connecting | live
+  const transcriptText = useMemo(
+    () => turns.map((t) => `${t.role.toUpperCase()}: ${t.text}`).join("\n"),
+    [turns]
+  );
 
   const start = async () => {
     try {
       setStatus("connecting");
 
-      // Ask for mic permission before starting (recommended)
-      await navigator.mediaDevices.getUserMedia({ audio: true }); // :contentReference[oaicite:1]{index=1}
+      await navigator.mediaDevices.getUserMedia({ audio: true });
 
-      // Start session (WebRTC is recommended for realtime) :contentReference[oaicite:2]{index=2}
-      await conversation.startSession({
+      const id = await conversation.startSession({
         agentId,
         connectionType: "webrtc",
       });
 
+      setConversationId(id ?? null);
+      setTurns([]); // fresh session
       setStatus("live");
     } catch (err) {
       console.error(err);
@@ -103,6 +119,28 @@ function Interviewer() {
       await conversation.endSession();
     } finally {
       setStatus("idle");
+    }
+  };
+
+  const analyze = async () => {
+    try {
+      const res = await fetch("http://localhost:8000/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          conversation_id: conversationId,
+          turns,
+        }),
+      });
+
+      if (!res.ok) throw new Error(`Backend error: ${res.status}`);
+
+      const data = await res.json();
+      console.log("analysis:", data);
+      alert(`Score: ${data.score} (${data.label})`);
+    } catch (e) {
+      console.error(e);
+      alert("Analyze failed. Is backend running on :8000?");
     }
   };
 
@@ -133,16 +171,30 @@ function Interviewer() {
                 End
               </button>
             )}
+            <button className="ghost" onClick={analyze} disabled={turns.length===0}>
+              Analyze
+            </button>
 
             <button className="ghost" onClick={() => navigate("/welcome")}>
               Back
             </button>
           </div>
+
+          {/* Optional: show transcript while testing */}
+          {turns.length > 0 && (
+            <pre className="transcriptBox">{transcriptText}</pre>
+          )}
+
+          {/* Optional: show conversation id */}
+          {conversationId && (
+            <div className="smallMeta">conversationId: {conversationId}</div>
+          )}
         </div>
       </section>
     </main>
   );
 }
+  
 
 export default function App() {
   return (
