@@ -100,6 +100,9 @@ function Interviewer() {
   const [status, setStatus] = useState("idle"); // idle | connecting | live
   const [conversationId, setConversationId] = useState(null);
   const [turns, setTurns] = useState([]); // [{ role: "user"|"agent", text: "..." }]
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [toast, setToast] = useState("");
+  
 
   const logout = () => {
   localStorage.removeItem("charmco_access");
@@ -183,20 +186,23 @@ function Interviewer() {
     <main className="page">
       <header className="topbar topbarRow">
         <button className="welcomeTitle brand" onClick={()=>navigate("/")}>Charmco</button>
+        
         <button className="ghost" onClick={logout}>Logout</button>
       </header>
 
       
 
       <section className="callWrap">
+        <h2 className="roleHeading">Tech Retail Specialist</h2>
         <div className="callCard">
           <div className="callTitleRow">
-            <h2 className="callTitle">Interviewer Simulator</h2>
+            <h2 className="callTitle">Assist the Tech Customer to the best of your abilities.</h2>
             <span className={`pill pill-${status}`}>{status}</span>
           </div>
 
           <p className="callHint">
             Click start, allow microphone access, and speak naturally.
+            
           </p>
 
           <div className="callActions">
@@ -209,11 +215,11 @@ function Interviewer() {
                 End
               </button>
             )}
-            <button className="ghost" onClick={analyze} disabled={turns.length===0}>
+            <button className="cta ctaBig ghost" onClick={analyze} disabled={turns.length===0}>
               Analyze
             </button>
 
-            <button className="ghost" onClick={() => navigate("/welcome")}>
+            <button className="cta ctaBig ghost" onClick={() => navigate("/welcome")}>
               Back
             </button>
           </div>
@@ -228,7 +234,71 @@ function Interviewer() {
             <div className="smallMeta">conversationId: {conversationId}</div>
           )}
         </div>
+
+        <button className="sendLink" type="button" onClick={() => setInviteOpen(true)}>
+          Send this test to potential candidates <span className="arrow">→</span>
+        </button>
+
+
       </section>
+
+      {inviteOpen && (
+        <div className="modalBackdrop" onClick={() => setInviteOpen(false)}>
+          <div className="modalCard" onClick={(e) => e.stopPropagation()}>
+            <div className="modalTop">
+              <h3 className="modalTitle">Send test</h3>
+              <button className="ghost" onClick={() => setInviteOpen(false)}>Close</button>
+            </div>
+
+            <p className="modalSub">
+              Add candidates below. We’ll email them a unique test link (coming soon).
+            </p>
+
+            <div className="gridHeader">
+              <div>Name</div>
+              <div>Email</div>
+            </div>
+
+            <div className="gridRow">
+              <input className="field" placeholder="e.g., Sam Patel" />
+              <input className="field" placeholder="e.g., sam@email.com" />
+            </div>
+            <div className="gridRow">
+              <input className="field" placeholder="e.g., Aisha Khan" />
+              <input className="field" placeholder="e.g., aisha@email.com" />
+            </div>
+            <div className="gridRow">
+              <input className="field" placeholder="e.g., Jordan Lee" />
+              <input className="field" placeholder="e.g., jordan@email.com" />
+            </div>
+
+            <div className="modalBottom">
+              <button
+                className="cta ctaBig"
+                onClick={() => {
+                  setInviteOpen(false);
+                  setToast("Feature under maintenance");
+                  setTimeout(() => setToast(""), 2600);
+                }}
+              >
+                Send
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {toast && (
+        <div className="toast">
+          <div className="toastTitle">Feature under maintenance</div>
+          <div className="toastSub">Candidate invites are coming soon.</div>
+        </div>
+      )}
+
+
+
+
+
     </main>
   );
 }
@@ -274,7 +344,7 @@ function Analysis() {
     return (
       <main className="page">
         <header className="topbar">
-          <h1 className="welcomeTitle">Welcome, Atharva</h1>
+          <button className="welcomeTitle brand" onClick={()=>navigate("/")}>Charmco</button>
         </header>
         <section className="callWrap">
           <div className="callCard">
@@ -291,7 +361,7 @@ function Analysis() {
   return (
     <main className="page">
       <header className="topbar topbarRow">
-        <h1 className="welcomeTitle">Welcome, Atharva</h1>
+        <button className="welcomeTitle brand" onClick={()=>navigate("/")}>Charmco</button>
         <button className="ghost" onClick={logout}>Logout</button>
       </header>
 
@@ -327,7 +397,7 @@ function Analysis() {
               <button className="cta" onClick={() => navigate("/interviewer")}>
                 Run another interview
               </button>
-              <button className="ghost" onClick={() => navigate("/welcome")}>
+              <button className="cta ghost" onClick={() => navigate("/welcome")}>
                 Dashboard
               </button>
             </div>

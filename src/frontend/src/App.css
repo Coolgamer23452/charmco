@@ -129,7 +129,7 @@
 .callTitle {
   font-family: "Playfair Display", Georgia, serif;
   font-weight: 600;
-  font-size: 32px;
+  font-size: 24px;
   margin: 0;
   letter-spacing: -0.02em;
 }
@@ -144,6 +144,10 @@
   display: flex;
   gap: 12px;
   align-items: center;
+}
+
+.topbarRow .ghost{
+  justify-self:end;
 }
 
 .ghost {
@@ -483,6 +487,28 @@
   justify-content:space-between;
 }
 
+.roleTitle{
+  font-family:"Playfair Display",Georgia,serif;
+  font-weight:600;
+  font-size: 24px;
+  letter-spacing:-0.02em;
+  opacity:0.9;
+
+  position:relative;
+  top:6px;
+  padding-top:30px;
+}
+
+.roleHeading{
+  font-family: "Playfair Display",Georgia,serif;
+  font-weight: 600;
+  font-size: 36px;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px 0;
+  text-align: center;
+  opacity: 0.92;
+}
+
 .brand{
   background: none;
   border: none;
@@ -494,6 +520,152 @@
 .brand:hover{
   opacity:0.8;
 }
+
+.callWrap{
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 140px 24px 24px; /* controls distance from top */
+  display: flex;
+  flex-direction: column;
+  align-items: center;     /* horizontal centering */
+}
+
+.sendLink {
+  margin-top: 26px;
+  align-self: flex-end;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 10px 0;
+  color: rgba(0,0,0,0.65);
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sendLink .arrow {
+  margin-left: 10px;
+  opacity: 0.9;
+}
+
+.sendLink:hover {
+  color: rgba(0,0,0,0.9);
+}
+
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.18);
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  z-index: 50;
+}
+
+.modalCard {
+  width: min(920px, 92vw);
+  height: min(620px, 80vh);
+  border-radius: 22px;
+  border: 1px solid rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.78);
+  box-shadow: 0 30px 120px rgba(0,0,0,0.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 22px;
+  overflow: auto;
+}
+
+.modalTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.modalTitle {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 28px;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.modalSub {
+  margin: 0 0 18px;
+  color: rgba(0,0,0,0.7);
+  line-height: 1.6;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  font-size: 14px;
+}
+
+.gridHeader, .gridRow {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.gridHeader {
+  padding: 10px 2px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(0,0,0,0.55);
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+.gridRow {
+  padding: 10px 0;
+}
+
+.field {
+  border-radius: 14px;
+  border: 1px solid rgba(0,0,0,0.12);
+  padding: 14px 14px;
+  font-size: 14px;
+  background: rgba(255,255,255,0.9);
+  outline: none;
+}
+
+.field:focus {
+  border-color: rgba(0,0,0,0.22);
+}
+
+.modalBottom {
+  margin-top: 18px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 60;
+  width: min(340px, 92vw);
+  border-radius: 18px;
+  border: 1px solid rgba(0,0,0,0.10);
+  background: rgba(255,255,255,0.78);
+  box-shadow: 0 22px 80px rgba(0,0,0,0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 14px 16px;
+}
+
+.toastTitle {
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  color: #111;
+  margin-bottom: 4px;
+}
+
+.toastSub {
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  font-size: 13px;
+  color: rgba(0,0,0,0.68);
+}
+
 
 @keyframes blink {
   50% {
