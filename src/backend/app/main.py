@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from typing import List, Literal, Optional
+from fastapi import HTTPException
 
 from google import genai
 from google.genai import types
@@ -118,3 +119,18 @@ def analyze(req: AnalyzeRequest):
         "conversation_id": req.conversation_id,
         **evaluation.model_dump(),
     }
+
+
+class VerifyRequest(BaseModel):
+    code: str
+
+@app.post("/api/verify")
+def verify(req: VerifyRequest):
+    expected = os.getenv("ACCESS_CODE")
+    if not expected:
+        raise HTTPException(status_code=500, detail="Missing ACCESS_CODE on server")
+
+    if req.code.strip() != expected.strip():
+        raise HTTPException(status_code=401, detail="Invalid access code")
+
+    return {"ok": True}

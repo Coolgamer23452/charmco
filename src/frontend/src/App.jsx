@@ -1,4 +1,4 @@
-import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import { Routes, Route, useNavigate, useLocation, Navigate } from "react-router-dom";
 import { useEffect, useState, useMemo } from "react";
 import { useConversation } from "@elevenlabs/react";
 import "./App.css";
@@ -34,8 +34,14 @@ function Landing() {
   const navigate = useNavigate();
   return (
     <main className="page">
+      <header className="topbar">
+        <button className="welcomeTitle brand" onClick={()=>navigate("/")}>Charmco</button>
+      </header>
+
+      <div className="bgAccent" aria-hidden="true" />
+
       <section className="hero">
-        <h1 className="headline">Pick your perfect staff</h1>
+        <h1 className="headline">Pick your perfect Retail Team</h1>
         <TypeLine text="Using our revolutionary pre-interview AI" />
         <button className="cta" onClick={() => navigate("/welcome")}>
           Get started
@@ -47,17 +53,40 @@ function Landing() {
 
 function Welcome() {
   const navigate = useNavigate();
+
   return (
     <main className="page">
       <header className="topbar">
-        <h1 className="welcomeTitle">Welcome, Atharva</h1>
+        <button className="welcomeTitle brand" onClick={()=>navigate("/")}>Charmco</button>
       </header>
 
-      <section className="welcomeCenter">
-        
-        <button className="cta ctaBig" onClick={() => navigate("/interviewer")}>
-          Test your interviewer
-        </button>
+      <section className="simWrap">
+        <div className="simGrid">
+          {/* Active card */}
+          <button
+            className="simCard"
+            onClick={() => navigate("/access")}
+            type="button"
+          >
+            <div className="simTitle">Tech Retail Specialist (flagship store)</div>
+            <div className="simSub">
+              Example simulation for a high-volume premium retail environment inspired by
+              Apple retail (not affiliated)
+            </div>
+            <div className="simCta">Start simulation →</div>
+          </button>
+
+          {/* Coming soon cards */}
+          <div className="simCard simDisabled" aria-disabled="true">
+            <div className="simTitle">Supermarket Retail Assistant</div>
+            <div className="simSub">Coming soon</div>
+          </div>
+
+          <div className="simCard simDisabled" aria-disabled="true">
+            <div className="simTitle">Luxury Boutique Associate</div>
+            <div className="simSub">Coming soon</div>
+          </div>
+        </div>
       </section>
     </main>
   );
@@ -71,6 +100,11 @@ function Interviewer() {
   const [status, setStatus] = useState("idle"); // idle | connecting | live
   const [conversationId, setConversationId] = useState(null);
   const [turns, setTurns] = useState([]); // [{ role: "user"|"agent", text: "..." }]
+
+  const logout = () => {
+  localStorage.removeItem("charmco_access");
+  navigate("/access");
+  };
 
   const conversation = useConversation({
     onConnect: () => console.log("Connected"),
@@ -147,9 +181,12 @@ function Interviewer() {
 
   return (
     <main className="page">
-      <header className="topbar">
-        <h1 className="welcomeTitle">Charmco</h1>
+      <header className="topbar topbarRow">
+        <button className="welcomeTitle brand" onClick={()=>navigate("/")}>Charmco</button>
+        <button className="ghost" onClick={logout}>Logout</button>
       </header>
+
+      
 
       <section className="callWrap">
         <div className="callCard">
@@ -228,6 +265,10 @@ function Analysis() {
   const navigate = useNavigate();
   const { state } = useLocation();
   const analysis = state?.analysis;
+  const logout = () => {
+  localStorage.removeItem("charmco_access");
+  navigate("/access");
+  };
 
   if (!analysis) {
     return (
@@ -249,8 +290,9 @@ function Analysis() {
 
   return (
     <main className="page">
-      <header className="topbar">
+      <header className="topbar topbarRow">
         <h1 className="welcomeTitle">Welcome, Atharva</h1>
+        <button className="ghost" onClick={logout}>Logout</button>
       </header>
 
       <section className="resultsWrap">
@@ -295,6 +337,78 @@ function Analysis() {
     </main>
   );
 }
+
+//tiny guard so people js cant go /interview
+function RequireAccess({ children }) {
+  const ok = localStorage.getItem("charmco_access") === "1";
+  return ok ? children : <Navigate to="/access" replace />;
+}
+
+function Access() {
+  const [code, setCode] = useState("");
+  const [status, setStatus] = useState("idle"); // idle | checking | error
+  const navigate = useNavigate();
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setStatus("checking");
+
+    try {
+      const res = await fetch("http://localhost:8000/api/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+
+      if (!res.ok) {
+        setStatus("error");
+        return;
+      }
+
+      // unlock for this browser
+      localStorage.setItem("charmco_access", "1");
+      setStatus("idle");
+      navigate("/interviewer");
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  return (
+    <main className="page">
+      <header className="topbar">
+        <button className="welcomeTitle brand" onClick={()=>navigate("/")}>Charmco</button>
+      </header>
+
+      <section className="gateWrap">
+        <div className="gateCard">
+          <h2 className="gateTitle">Access required</h2>
+          <p className="gateSub">
+            Prototype access is limited to prevent quota abuse.
+          </p>
+
+          <form onSubmit={submit} className="gateForm">
+            <input
+              className="gateInput"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="Enter access code"
+              autoComplete="off"
+            />
+            <button className="cta ctaBig" type="submit" disabled={status === "checking"}>
+              {status === "checking" ? "Checking…" : "Continue"}
+            </button>
+          </form>
+
+          {status === "error" && (
+            <div className="gateError">Invalid code. Try again.</div>
+          )}
+        </div>
+      </section>
+    </main>
+  );
+}
+
   
 
 export default function App() {
@@ -302,7 +416,15 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/welcome" element={<Welcome />} />
-      <Route path="/interviewer" element={<Interviewer />} />
+      <Route
+        path="/interviewer"
+        element={
+          <RequireAccess>
+            <Interviewer />
+          </RequireAccess>
+        }
+      />
+      <Route path="/access" element={<Access />} />
       <Route path="/analysis" element={<Analysis />} />
     </Routes>
   );
