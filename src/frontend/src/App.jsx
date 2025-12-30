@@ -1,4 +1,4 @@
-import { Routes, Route, useNavigate } from "react-router-dom";
+import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState, useMemo } from "react";
 import { useConversation } from "@elevenlabs/react";
 import "./App.css";
@@ -123,26 +123,27 @@ function Interviewer() {
   };
 
   const analyze = async () => {
-    try {
-      const res = await fetch("http://localhost:8000/api/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          conversation_id: conversationId,
-          turns,
-        }),
-      });
+  try {
+    const res = await fetch("http://localhost:8000/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ conversation_id: conversationId, turns }),
+    });
 
-      if (!res.ok) throw new Error(`Backend error: ${res.status}`);
+    if (!res.ok) throw new Error(`Backend error: ${res.status}`);
+    const data = await res.json();
 
-      const data = await res.json();
-      console.log("analysis:", data);
-      alert(`Score: ${data.score} (${data.label})`);
-    } catch (e) {
-      console.error(e);
-      alert("Analyze failed. Is backend running on :8000?");
-    }
-  };
+    navigate("/analysis", {
+      state: {
+        analysis: data,
+        transcript: transcriptText,
+      },
+    });
+  } catch (e) {
+    console.error(e);
+    alert("Analyze failed. Is backend running on :8000 and GEMINI_API_KEY set?");
+  }
+};
 
   return (
     <main className="page">
@@ -194,6 +195,106 @@ function Interviewer() {
     </main>
   );
 }
+
+//add score ring
+function ScoreRing({ score }) {
+  const pct = (score / 5) * 100;
+  const r = 54;
+  const c = 2 * Math.PI * r;
+  const dash = (pct / 100) * c;
+
+  return (
+    <div className="ringWrap">
+      <svg width="140" height="140" className="ring">
+        <circle cx="70" cy="70" r={r} className="ringBg" />
+        <circle
+          cx="70"
+          cy="70"
+          r={r}
+          className="ringFg"
+          style={{ strokeDasharray: `${dash} ${c}` }}
+        />
+      </svg>
+      <div className="ringCenter">
+        <div className="ringScore">{score}/5</div>
+        <div className="ringSub">Score</div>
+      </div>
+    </div>
+  );
+}
+
+//add analysis function
+function Analysis() {
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const analysis = state?.analysis;
+
+  if (!analysis) {
+    return (
+      <main className="page">
+        <header className="topbar">
+          <h1 className="welcomeTitle">Welcome, Atharva</h1>
+        </header>
+        <section className="callWrap">
+          <div className="callCard">
+            <p>No analysis found. Run an interview and click Analyze.</p>
+            <button className="cta" onClick={() => navigate("/interviewer")}>
+              Back to interviewer
+            </button>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main className="page">
+      <header className="topbar">
+        <h1 className="welcomeTitle">Welcome, Atharva</h1>
+      </header>
+
+      <section className="resultsWrap">
+        <div className="resultsCard">
+          <div className="resultsTop">
+            <div>
+              <h2 className="resultsTitle">Interview Analysis</h2>
+              <div className="resultsLabel">{analysis.label}</div>
+            </div>
+            <ScoreRing score={analysis.score} />
+          </div>
+
+          <div className="resultsBody">
+            <div className="block">
+              <h3>Synopsis</h3>
+              <p>{analysis.summary}</p>
+            </div>
+            <div className="block">
+              <h3>What you did well</h3>
+              <p>{analysis.did_well}</p>
+            </div>
+            <div className="block">
+              <h3>What to improve</h3>
+              <p>{analysis.improve}</p>
+            </div>
+            <div className="block">
+              <h3>Final thoughts</h3>
+              <p>{analysis.final_thoughts}</p>
+            </div>
+
+            <div className="resultsActions">
+              <button className="cta" onClick={() => navigate("/interviewer")}>
+                Run another interview
+              </button>
+              <button className="ghost" onClick={() => navigate("/welcome")}>
+                Dashboard
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
   
 
 export default function App() {
@@ -202,6 +303,7 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/welcome" element={<Welcome />} />
       <Route path="/interviewer" element={<Interviewer />} />
+      <Route path="/analysis" element={<Analysis />} />
     </Routes>
   );
 }
