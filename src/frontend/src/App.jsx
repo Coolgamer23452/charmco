@@ -95,7 +95,7 @@ function Welcome() {
 function Interviewer() {
   const navigate = useNavigate();
 
-  const agentId = "agent_6201kdf95az9f4qt8mcd7a1jnv1f";
+  const agentId = import.meta.env.VITE_ELEVEN_AGENT_ID;
 
   const [status, setStatus] = useState("idle"); // idle | connecting | live
   const [conversationId, setConversationId] = useState(null);
