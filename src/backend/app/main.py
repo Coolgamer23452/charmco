@@ -15,7 +15,7 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # no trailing slash
+    allow_origins=["http://localhost:5173","https://charmco-web-79570.web.app","https://charmco-web-79570.firebaseapp.com"],  # no trailing slash
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

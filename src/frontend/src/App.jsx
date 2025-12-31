@@ -161,7 +161,9 @@ function Interviewer() {
 
   const analyze = async () => {
   try {
-    const res = await fetch("http://localhost:8000/api/analyze", {
+    const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
+    const res = await fetch(`${API_BASE}/api/analyze`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ conversation_id: conversationId, turns }),
@@ -424,7 +426,9 @@ function Access() {
     setStatus("checking");
 
     try {
-      const res = await fetch("http://localhost:8000/api/verify", {
+      const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
+      const res = await fetch(`${API_BASE}/api/verify`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code }),
